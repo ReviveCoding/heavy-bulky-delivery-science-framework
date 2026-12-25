@@ -22,3 +22,5 @@ For a separate, implemented benchmark covering related delivery-planning and ope
 ## Interpretation
 
 Any performance result for heavy/bulky delivery must identify the data source, synthetic assumptions, baseline, evaluation split and decision metric. This concept overview does not establish operational savings, production readiness, or an independently validated improvement.
+
+[Technical report](TECHNICAL_REPORT.md)
