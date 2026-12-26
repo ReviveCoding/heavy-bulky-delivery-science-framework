@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize heavy-bulky-delivery-science-framework}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{A paired design for heavy and bulky delivery planning}{opening}
 
-\kicker{01\quad STUDY DESIGN}
+\kicker{STUDY DESIGN}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries A paired design for heavy and bulky delivery planning\par}
 
@@ -46,7 +52,7 @@
 
 This design specifies an offline comparison of route and staffing plans for bulky deliveries. A forecast error becomes operationally relevant when it changes a vehicle assignment, leaves a job without a qualified crew or pushes service beyond a promised window. The study would measure these consequences on the same demand realizations for both policies.
 
-\sub{Feasibility check}
+\section{Feasibility check}
 
 A route plan can meet its travel budget and still require more qualified handling time than the available teams can supply. A lower bound on uncovered work gives a way to check the solver before comparing forecasts.
 
@@ -67,11 +73,39 @@ Matched route and staffing plans & Daily cost subject to feasibility & Design on
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Design record\quad\href{https://github.com/ReviveCoding/heavy-bulky-delivery-science-framework/tree/0b5d836c735d5d7a588aec6ec3467d1288fc6bc1}{\texttt{0b5d836c735d}}\hfill Study design \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad PROTOCOL}{Planned comparisons}
+
+
+\section{A routing formulation for the proposed experiment}
+
+\subsection{Order assignment and crew eligibility}
+
+At the morning cutoff create a graph with depot copies $o$ and $d$, job set $J$ and a path for each vehicle $v$. Let $x_{ijv}$ indicate traversal of arc $(i,j)$, $y_{jv}$ assignment, $z_v$ use of the crew and $u_j$ an unserved order. Binary $a_{jv}$ records equipment and skill compatibility.
+
+\mathline{\sum_v y_{jv}+u_j=1,\qquad y_{jv}\leq a_{jv}z_v,\qquad\sum_j q_j y_{jv}\leq Q_v z_v.}
+
+Demand $q_j$ and capacity $Q_v$ may be vectors of weight and volume. Each component then needs its own inequality. Require one incoming and one outgoing arc per assigned job. Depot flow equals vehicle use.
+
+\mathline{\sum_i x_{ijv}=\sum_k x_{jkv}=y_{jv},\qquad\sum_jx_{ojv}=\sum_i x_{idv}=z_v .}
+
+Use separate depot departure and return times. With service start $t_{iv}$ and duration $s_i$, a selected arc requires $t_{jv}\geq t_{iv}+s_i+\tau_{ij}$. A valid linear relaxation is
+
+\mathline{t_{jv}\geq t_{iv}+s_i+\tau_{ij}-M_{ijv}(1-x_{ijv}),\qquad M_{ijv}=\max(0,U_{iv}+s_i+\tau_{ij}-L_{jv}).}
+
+Given finite unconditional bounds $L\leq t\leq U$, an unused arc makes the right side at most $L_{jv}$. An active arc enforces travel and service. Summing active inequalities around a cycle contradicts strictly positive total duration. Zero-time cycles require additional connectivity constraints. If overtime relaxes an upper time bound, include the maximum permitted relaxation.
+
+\subsection{Objective and reserve}
+
+Choose vehicle starts and reserves from the predictive distribution available at the cutoff. In replay, hold those choices fixed. Allow only the specified rerouting, waiting and overtime. Let $\ell_j$ be positive lateness, $o_v$ overtime and $c_{ij}$ movement cost.
+
+\mathline{C=\sum_v(f_v z_v+c_o o_v)+\sum_{ijv}c_{ij}x_{ijv}+\sum_j(c_\ell\ell_j+p_j u_j).}
+
+For a hard promise replace the late option with a maximum arrival time and leave $u_j$ visible. Deactivate lateness cost when $u_j=1$ to avoid charging for a fictitious arrival.
+
+\section{Comparison plan}
 
 \begingroup 
 
@@ -98,7 +132,70 @@ A positive difference represents savings. A missed delivery that never appears o
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{A minimum number of jobs that cannot be served}
+
+
+\section{An enumerated dispatch example}
+
+The example uses constructed inputs. Two crews have 120 minutes each. Only crew 1 is qualified for A and B. Either crew can serve C. Each job includes return travel and consumes a separate excursion. Departures are unconstrained within the shift. Crew fixed costs are already paid.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.25\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.25\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.25\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.25\dimexpr\linewidth-27pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Job & \bfseries\color{Teal} Minutes & \bfseries\color{Teal} Eligible crew & \bfseries\color{Teal} Miss penalty \\
+\midrule
+A & 70 & 1 & 110 \\
+B & 65 & 1 & 90 \\
+C & 60 & 1 or 2 & 75 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+Total work is 195 minutes versus 240 available. The restricted pair needs 135 minutes from one crew. Since A plus C needs 130 minutes and B plus C needs 125, crew 1 can take at most one job. All useful placements for crew 2 either serve C or leave it idle.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23395\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.23395\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.29816\dimexpr\linewidth-27pt\relax}>{\raggedright\arraybackslash}p{0.23395\dimexpr\linewidth-27pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Crew 1 & \bfseries\color{Teal} Crew 2 & \bfseries\color{Teal} Unserved jobs & \bfseries\color{Teal} Penalty \\
+\midrule
+A & C & B & 90 \\
+B & C & A & 110 \\
+C & Idle & A and B & 200 \\
+A & Idle & B and C & 165 \\
+B & Idle & A and C & 185 \\
+Idle & C & A and B & 200 \\
+Idle & Idle & A, B and C & 275 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The minimum is 90. Allowing 15 extra minutes for crew 1 makes A plus B feasible while crew 2 serves C. The deterministic break-even price is six per overtime minute. With a 20\% chance that B takes 80 minutes, a hard cap of 15 extra minutes fails in that scenario. If the dispatcher pays for reserve in advance and may drop B, expected savings before reservation cost fall to 72 and the break-even price becomes 4.8.
+
+\subsection{Separate reference benchmark}
+
+The author's companion report on Reliability-Aware Heavy-Bulky Delivery Planning, pages 4 to 6, documents a separate implemented benchmark. It uses LightGBM quantiles at 10\%, 50\% and 90\%, lags of 1, 7, 14, 28 and 56 days, and rolling averages of seven and 28 days. Its service estimator filters by skill and service type, weights peers by similarity and shrinks sparse evidence toward a global reference.
+
+The companion forecast score adds WAPE, 0.15 times the coverage gap, 0.01 times a capacity-regret proxy and 0.05 times worst-series WAPE. With linear underage cost five times overage cost, an unconstrained one-period optimum is a $5/6$ quantile. The companion's 90th percentile includes additional protection. A proposed replay should compare both quantiles under common constraints before attributing differences to model accuracy.
+
+For each draw save the planned roster before sampling realized duration. Retain every failed solve with a common feasible incumbent fallback. Compare a relaxed diagnostic run with the skill-constrained one to measure the cost of eligibility. Compare planned and executed routes at fixed demand to isolate service uncertainty.
+
+\section{Reconstructing the companion study's score}
+
+The following numbers come from page 5 of the separate delivery benchmark. The primary repository contains only the research plan. These quantities show how a candidate can be screened before scheduling and must stay separate from any future day-level savings estimate.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16438\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16438\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16438\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16438\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.17809\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16438\dimexpr\linewidth-45pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Forecast & \bfseries\color{Teal} WAPE & \bfseries\color{Teal} MAE & \bfseries\color{Teal} Worst WAPE & \bfseries\color{Teal} Capacity regret & \bfseries\color{Teal} Score \\
+\midrule
+Seasonal & 0.265111 & 5.952381 & 0.420233 & 12.269841 & 0.431202 \\
+Rolling & 0.232660 & 5.223781 & 0.292341 & 11.853175 & 0.369619 \\
+Quantile & 0.196882 & 4.420478 & 0.257624 & 10.123016 & 0.315518 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+For the quantile model the recorded coverage gap is 0.030159. Substitution in the weighted score gives $0.196882+0.15(0.030159)+0.01(10.123016)+0.05(0.257624)=0.31551721$. The last-place difference reflects printed inputs. Seasonal has gap 0.149206 and the corresponding score is 0.431202 to six places. The rolling row lacks an independently reported coverage gap. Its printed score cannot validate that missing component.
+
+The companion report gives a 1\% minimum relative improvement and a 10\% maximum deterioration in worst-series WAPE. Relative to seasonal the score falls by about 26.83\%, while worst-series WAPE falls by 38.70\%. This passes the two forecast checks on that benchmark. The order-level skill constraint in the constructed instance explains why these percentages cannot be translated directly into delivered jobs.
+
+\section{A minimum number of jobs that cannot be served}
 
 Consider a subset of jobs requiring the same qualification. Let $h_j$ denote the minimum qualified crew-hours for job $j$ and $H$ the hours available to that group including allowed overtime. Count simultaneous workers separately. Travel and time windows can tighten this relaxation.
 
@@ -127,45 +224,47 @@ If the sum of minimum hours exceeds $H$, the number $U$ of jobs left unserved is
 
 This constructed instance has 36 required hours and a four-hour maximum. At 30 available hours, dropping just one job cannot suffice. Even at 36 hours, geographic separation could prevent a feasible route. These are arithmetic checks for a proposed implementation.
 
-\chaptertitle{04\quad VERIFICATION}{Forecast origin and dependence over time}
+
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad dispatch day}
 
 Create one small instance with identical qualifications and enumerate every assignment. Check that the logged unserved count satisfies the bound. Then tighten one vehicle limit without changing jobs. The optimum cannot improve when the feasible set shrinks under fixed costs. Store the resulting certificates by dispatch day.
 
-\sub{Statistical considerations}
-
-At an origin $t$, information consists of records whose availability time is no later than $t$. A label with horizon $h$ can enter fitting only once its outcome has matured. If successive evaluation intervals overlap, even independently generated daily innovations can enter several losses.
-
-For a scalar sequence of paired differences with stationary autocovariance $\gamma_k$, expansion of the variance of a sum gives
-
-\mathline{\operatorname{Var}(\bar D)=\frac1T\left[\gamma_0+2\sum_{k=1}^{T-1}(1-k/T)\gamma_k\right].}
-
-Exactly $T-k$ ordered forward pairs are separated by lag $k$. Their reverse pairs give the factor of two. Treating observations as independent drops all lag terms. Positive serial correlation can therefore produce overly narrow uncertainty estimates.
-
-Choose temporal blocks to preserve the dependence relevant to the outcome. Carry both alternatives through the same block boundaries and recompute the endpoint. A short time span leaves few distinct histories. Compare block choices descriptively when the data cannot support a precise long-run variance estimate.
-
 \sub{Evidence needed before estimation}
 
 This repository contains a design only. It supplies no fitted model, service-time sample, executable solver or measured effect. A reproducible study would need dated inputs, scenario seeds, both frozen policies, feasibility logs and per-day outcomes. The separate implemented benchmark linked in the project documentation has its own assumptions and results.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{heavy-bulky-delivery-science-framework}
 
-{\small\sffamily\color{Muted}The linked revision defines the study. The numerical example on page 3 uses constructed inputs.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/heavy-bulky-delivery-science-framework/blob/0b5d836c735d5d7a588aec6ec3467d1288fc6bc1/README.md}{Project documentation}}
 
+
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 Sample-average optimization [M1] provides a basis for generating route plans against a scenario set. Point forecast targets [M2] and rolling origin evaluation [M3] determine which estimates can be supplied to the planner at dispatch.
 
+
+
+\textsf{\color{Teal}[S1]} The route formulation adapts the standard time-window setting by adding crew qualifications and explicit unserved-job costs.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://doi.org/10.1137/S1052623499363220}{A. Kleywegt, A. Shapiro and T. Homem-de-Mello (2002). The Sample Average Approximation Method for Stochastic Discrete Optimization. SIAM J. Optim. 10.1137/S1052623499363220}}
 
@@ -175,9 +274,15 @@ Sample-average optimization [M1] provides a basis for generating route plans aga
 
 \entry{M4}{\href{https://doi.org/10.1080/07350015.1995.10524599}{F. Diebold and R. Mariano (1995). Comparing Predictive Accuracy. JBES. 10.1080/07350015.1995.10524599}}
 
+
+
+\entry{S1}{\href{https://doi.org/10.1287/opre.35.2.254}{Marius M. Solomon (1987). Algorithms for the vehicle routing and scheduling problems with time window constraints. Operations Research 35, 254-265.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/heavy-bulky-delivery-science-framework}{ReviveCoding / heavy-bulky-delivery-science-framework}\par}
 
