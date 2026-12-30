@@ -2,6 +2,8 @@
 
 This repository is a design overview for an offline heavy/bulky delivery planning study. The proposed workflow connects demand forecasts, route characteristics, handling constraints, staffing and capacity decisions, and post-plan monitoring.
 
+For source code, validation instructions and results from a separate, implemented benchmark, see [Reliability-Aware Heavy-Bulky Delivery](https://github.com/ReviveCoding/reliability-aware-heavy-bulky-delivery).
+
 ## Intended study
 
 The design considers four questions:
@@ -16,8 +18,6 @@ Public route and shipment-style data can inform parts of the analysis. Service d
 ## Repository status
 
 **This repository currently contains documentation only.** It does not include executable pipeline code, tests, datasets, trained models, or reproducible benchmark artifacts. The design should not be cited as a completed empirical implementation.
-
-For a separate, implemented benchmark covering related delivery-planning and operational-replay questions, see [Reliability-Aware Heavy-Bulky Delivery](https://github.com/ReviveCoding/reliability-aware-heavy-bulky-delivery). That repository contains source code, validation instructions, and evidence-qualified results.
 
 ## Interpretation
 
